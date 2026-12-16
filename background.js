@@ -2,8 +2,9 @@ importScripts('courses.js');
 const TREE = chrome.runtime.getURL('tree.html');
 
 chrome.action.onClicked.addListener(async () => {
-  const [t] = await chrome.tabs.query({ url: TREE });
-  if (t) { chrome.tabs.update(t.id, { active: true }); chrome.windows.update(t.windowId, { focused: true }); }
+  // runtime.getContexts finds our own open tree tab without the broad "tabs" permission.
+  const [t] = await chrome.runtime.getContexts({ contextTypes: ['TAB'], documentUrls: [TREE] });
+  if (t && t.tabId >= 0) { chrome.tabs.update(t.tabId, { active: true }); chrome.windows.update(t.windowId, { focused: true }); }
   else chrome.tabs.create({ url: TREE });
 });
 
@@ -34,7 +35,17 @@ const merge = msg => queue = queue.then(async () => {
   if (full.running) full.lastActivity = Date.now();
 });
 
-chrome.runtime.onMessage.addListener((msg, sender) => {
+// Exercise title -> slug, for the clickable rows on Khan's end-of-practice summary (overlay.js).
+let titleMap = null;
+const lookupSkills = async titles => {
+  if (!titleMap) titleMap = await fetch(chrome.runtime.getURL('skill-titles.json')).then(r => r.json()).catch(() => ({}));
+  const out = {};
+  for (const t of titles || []) if (titleMap[t]) out[t] = titleMap[t];
+  return out;
+};
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg.type === 'lookupSkills') { lookupSkills(msg.titles).then(reply); return true; }
   if (msg.type === 'progress') merge(msg);
   else if (msg.type === 'signedOut') chrome.storage.local.set({ signedOut: true });
   else if (msg.type === 'fullRefresh') fullRefresh();
@@ -80,7 +91,8 @@ chrome.runtime.onStartup.addListener(schedule);
 chrome.alarms.onAlarm.addListener(async a => {
   if (a.name !== 'fullRefresh') return;
   const st = await chrome.storage.local.get(['settings', 'full']);
-  if (st.settings && st.settings.autoRefresh === false) return;
+  // Off by default: the user switches the 12-hour refresh on in the Khan sync panel.
+  if (!(st.settings && st.settings.autoRefresh === true)) return;
   if (st.full && st.full.finished && Date.now() - st.full.finished < 11 * 3600e3) return;
   fullRefresh();
 });

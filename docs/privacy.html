@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy policy · Free Learning Tech Tree</title><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.png"></head>
+<body><main>
+<p><a href="./">← Free Learning Tech Tree</a></p>
+<h1>Privacy policy</h1>
+<p class="mut">Free Learning Tech Tree (Chrome extension) · Effective 16 December 2026</p>
+
+<div class="box"><b>In short:</b> everything the extension reads or saves stays in your own browser. It has no servers, no accounts, no analytics and no ads, and it never sends your data to the developer or anyone else. The only site it talks to is khanacademy.org, the same way your browser already does when you use Khan Academy.</div>
+
+<p>Free Learning Tech Tree is an independent project. It is not made by, affiliated with, or endorsed by Khan Academy or any of the course providers it links to.</p>
+
+<h2>What the extension reads</h2>
+<p>When you visit <code>https://www.khanacademy.org</code> while signed in, Khan Academy's own pages load your learning progress (for example, whether a skill is Familiar, Proficient or Mastered, and your best quiz and test scores). The extension reads that progress information from the responses the page already receives, and from skill labels shown on the page, so it can colour the matching courses and skills in the tree.</p>
+<p>It does not read your name, email address, password, messages, payment details, or any page outside khanacademy.org.</p>
+
+<h2>What it saves, and where</h2>
+<p>Everything is saved only on your device, in your browser's extension storage (<code>chrome.storage.local</code>) and in the tree page's local storage:</p>
+<table>
+<tr><th>Data</th><th>Why</th></tr>
+<tr><td>Skill, quiz and test levels read from Khan Academy, and the internal content ids that link them to skills</td><td>To show your progress in the tree</td></tr>
+<tr><td>Courses you tick as complete, skill levels, and which add-on course providers you switched on</td><td>To remember your tree between visits</td></tr>
+<tr><td>Your settings (such as whether the 12-hour background refresh is on)</td><td>To remember your choices</td></tr>
+<tr><td>A small diagnostics log: names of Khan Academy data requests seen, the paths of the last 20 Khan Academy pages that sent progress (for example <code>/math/algebra</code>), and short examples of the data's structure (field names, not values)</td><td>To help fix the sync if Khan Academy changes its site. It stays on your device and is only shared if you press <b>Copy diagnostics</b> and paste it somewhere yourself.</td></tr>
+</table>
+
+<h2>What it sends, and to whom</h2>
+<ul>
+<li><b>Nothing to the developer or any third party.</b> The extension has no server and contains no analytics, tracking, advertising or remote code.</li>
+<li><b>Khan Academy:</b> when you press <b>Refresh all courses now</b>, or about every 12 hours if you switch on the background refresh in <b>Khan sync</b> (it is off by default), the extension opens Khan Academy course pages in a minimised window, so Khan Academy's own pages load your latest progress. These are normal page visits by your browser, under your own Khan Academy sign-in, and are covered by <a href="https://www.khanacademy.org/about/privacy-policy">Khan Academy's privacy policy</a>.</li>
+<li><b>Course links:</b> when you click a link to a course on Khan Academy, MIT OpenCourseWare, edX, FutureLearn or Codecademy, your browser opens that site as with any link. The extension sends those sites nothing.</li>
+</ul>
+
+<h2>Backups</h2>
+<p>The <b>Backup</b> button saves your progress to a JSON file that you choose where to keep. Restoring reads a file you pick. The extension does not upload these files anywhere.</p>
+
+<h2>Sale and use of data</h2>
+<p>Your data is not sold, transferred to third parties, used for advertising, used to decide creditworthiness or for lending, or used for anything other than showing your progress in the tree. The use of information received from Chrome APIs complies with the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Chrome Web Store User Data Policy, including the Limited Use requirements</a>.</p>
+
+<h2>Deleting your data</h2>
+<p>Press <b>Reset</b> in the tree to clear your ticked courses, or remove the extension at <code>chrome://extensions</code>, which deletes everything it has saved. Save a backup first if you want to keep your progress.</p>
+
+<h2>Children</h2>
+<p>Khan Academy is used by learners of all ages. The extension collects no personal information from anyone, and nothing leaves the device, so no data about children is collected by the developer.</p>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes, the new version will be posted on this page with a new effective date. The source code is public at <a href="https://github.com/xsvo/khan-tech-tree">github.com/xsvo/khan-tech-tree</a>. For questions, open an issue at <a href="https://github.com/xsvo/khan-tech-tree/issues">github.com/xsvo/khan-tech-tree/issues</a>.</p>
+</main></body></html>
