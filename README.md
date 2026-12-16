@@ -1,4 +1,4 @@
-# Khan Academy Tech Tree (Chrome extension)
+# Tech Tree for Khan Academy (Chrome extension)
 
 An alternative front end to Khan Academy: every course laid out as a video-game style tech tree, with foundational skills branching into more advanced ones. Your Khan Academy mastery progress syncs into the tree automatically while you browse khanacademy.org.
 
@@ -15,14 +15,14 @@ On Khan Academy's end-of-practice, quiz and test summary, every skill in **Skill
 Chrome deletes everything an extension has saved (ticked courses, skill levels, synced Khan progress) when you click **Remove**. So to update:
 
 1. Replace the files in the **same folder** you loaded the extension from with the new ones.
-2. On `chrome://extensions`, press the **reload** arrow on the Khan Tech Tree card.
+2. On `chrome://extensions`, press the **reload** arrow on the Tech Tree for Khan Academy card.
 
 Never use **Remove** to update. If you need to remove or move the extension, open the tree and use **Backup → Save backup file** first, then **Restore from file…** after reinstalling.
 
 ## Backup and restore
 The **Backup** button saves all progress to a JSON file: courses you ticked, skill levels, add-on choices, and the levels and settings synced from Khan Academy. Restoring can either **merge** the file into what's already there (every tick is kept, and each skill keeps its higher level) or **replace** it.
 
-Manifest V3, plain JS, no build step. Not affiliated with Khan Academy.
+Manifest V3, plain JS, no build step. Independent project, not affiliated with or endorsed by Khan Academy.
 
 ## Add-on courses
 Khan Academy runs out around early university level, so the tree can keep going with courses from **MIT OpenCourseWare**, **edX**, **FutureLearn** and **Codecademy** (about 300 in total). Switch each provider on or off with the **Add-ons** button.
@@ -32,3 +32,11 @@ Khan Academy runs out around early university level, so the tree can keep going 
 - A gold ⇄ badge means a course covers much of the same material as another one (on Khan or another provider). Select it to see dashed gold lines to its twins.
 
 The course list lives in `addons.js`.
+
+## Privacy
+Everything stays in your browser: no servers, analytics or remote code, and the only site the extension talks to is khanacademy.org. See the [privacy policy](https://xsvo.github.io/khan-tech-tree/privacy.html) (source in `docs/privacy.html`).
+
+## Chrome Web Store release
+- `sh tools/build-store-zip.sh` builds the upload zip in `dist/` (only the files the extension needs, `manifest.json` at the root).
+- `store/` has the listing text, images, privacy-tab answers and step-by-step submission notes (`store/SUBMITTING.md`).
+- `docs/` is the GitHub Pages site (home page and privacy policy).

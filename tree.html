@@ -1,9 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
-<title>Khan Tech Tree</title>
+<title>Tech Tree for Khan Academy</title>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 html,body{margin:0}
 /* VOICE occasion: a strategy-game research screen
@@ -21,6 +20,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--bar);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));z-index:5}
 h1{font:700 24px/1.05 'Chakra Petch',sans-serif;margin:0;letter-spacing:-.01em}
 h1 span{color:var(--gold)}
+.indep{opacity:.75}
 .sub{color:var(--mut);font-size:13px;margin-top:2px}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
 input[type=search]{font:16px Barlow,sans-serif;background:#080c19;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 12px;width:min(240px,52vw)}
@@ -191,8 +191,8 @@ svg.focus .node.ovl .box{stroke:var(--gold);stroke-dasharray:4 3;stroke-width:3}
 <div class="app">
 <header>
  <div>
-  <h1>Khan <span>Tech Tree</span></h1>
-  <div class="sub">Start at the bottom. Tick a course when you finish it; a course unlocks once all of its prerequisites are complete.</div>
+  <h1>Tech Tree <span>for Khan Academy</span></h1>
+  <div class="sub">Start at the bottom. Tick a course when you finish it; a course unlocks once all of its prerequisites are complete. <span class="indep">Independent project, not affiliated with or endorsed by Khan Academy.</span></div>
  </div>
  <div class="tools">
   <input type="search" id="q" placeholder="Find a course…" aria-label="Find a course">

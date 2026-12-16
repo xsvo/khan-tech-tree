@@ -2,8 +2,9 @@ importScripts('courses.js');
 const TREE = chrome.runtime.getURL('tree.html');
 
 chrome.action.onClicked.addListener(async () => {
-  const [t] = await chrome.tabs.query({ url: TREE });
-  if (t) { chrome.tabs.update(t.id, { active: true }); chrome.windows.update(t.windowId, { focused: true }); }
+  // runtime.getContexts finds our own open tree tab without the broad "tabs" permission.
+  const [t] = await chrome.runtime.getContexts({ contextTypes: ['TAB'], documentUrls: [TREE] });
+  if (t && t.tabId >= 0) { chrome.tabs.update(t.tabId, { active: true }); chrome.windows.update(t.windowId, { focused: true }); }
   else chrome.tabs.create({ url: TREE });
 });
 
