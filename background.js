@@ -34,7 +34,17 @@ const merge = msg => queue = queue.then(async () => {
   if (full.running) full.lastActivity = Date.now();
 });
 
-chrome.runtime.onMessage.addListener((msg, sender) => {
+// Exercise title -> slug, for the clickable rows on Khan's end-of-practice summary (overlay.js).
+let titleMap = null;
+const lookupSkills = async titles => {
+  if (!titleMap) titleMap = await fetch(chrome.runtime.getURL('skill-titles.json')).then(r => r.json()).catch(() => ({}));
+  const out = {};
+  for (const t of titles || []) if (titleMap[t]) out[t] = titleMap[t];
+  return out;
+};
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg.type === 'lookupSkills') { lookupSkills(msg.titles).then(reply); return true; }
   if (msg.type === 'progress') merge(msg);
   else if (msg.type === 'signedOut') chrome.storage.local.set({ signedOut: true });
   else if (msg.type === 'fullRefresh') fullRefresh();

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Khan Tech Tree",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Khan Academy courses as a game tech tree, kept in sync with your real Khan Academy progress.",
   "action": { "default_title": "Open Khan Tech Tree" },
   "background": { "service_worker": "background.js" },
@@ -9,7 +9,8 @@
   "host_permissions": ["https://www.khanacademy.org/*"],
   "content_scripts": [
     { "matches": ["https://www.khanacademy.org/*"], "js": ["inject.js"], "run_at": "document_start", "world": "MAIN", "all_frames": false },
-    { "matches": ["https://www.khanacademy.org/*"], "js": ["bridge.js"], "run_at": "document_start", "all_frames": false }
+    { "matches": ["https://www.khanacademy.org/*"], "js": ["bridge.js"], "run_at": "document_start", "all_frames": false },
+    { "matches": ["https://www.khanacademy.org/*"], "js": ["overlay.js"], "run_at": "document_idle", "all_frames": false }
   ],
   "icons": { "48": "icon48.png", "128": "icon128.png" }
 }

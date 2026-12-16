@@ -13,6 +13,7 @@
   const URLF = ['relativeUrl', 'url', 'canonicalUrl', 'urlWithinCurationNode', 'nodeUrl', 'path', 'href', 'ka_url', 'kaUrl', 'defaultUrlPath'];
   const kindOf = o => String(o.__typename || o.contentKind || o.kind || '');
   const ids = {}; // content id -> key
+  const titles = self.__kttTitles = {}; // exercise title -> slug seen in Khan's own data
   const own = o => {
     for (const f of URLF) { const k = urlKey(o[f]); if (k) return k; }
     const sl = o.slug || o.nodeSlug || o.contentSlug || o.exerciseSlug;
@@ -41,6 +42,8 @@
     if (depth > 40 || !o || typeof o !== 'object') return;
     if (Array.isArray(o)) { o.forEach((x, i) => walk(x, parent, path, depth + 1)); return; }
     if (typeof o.id === 'string') { const k = own(o); if (k) { const id = o.id.replace(/^[A-Za-z]+:/, ''); ids[id] = k; newIds[id] = k; } }
+    { const k = own(o), t = o.translatedTitle || o.title || o.name; // title -> slug, for overlay.js
+      if (k && !k.includes(':') && typeof t === 'string' && t.length < 200) titles[t.toLowerCase().replace(/\s+/g, ' ').trim()] = k; }
     let lv = null, lk = null;
     for (const [k, v] of Object.entries(o)) { if (typeof v === 'string' && /mastery|level|status|progress/i.test(k)) { const n = norm(v); if (n != null) { lv = n; lk = k; break; } } }
     if (lv == null) for (const [k, v] of Object.entries(o)) { if (typeof v === 'string' && v === v.toUpperCase()) { const n = norm(v); if (n != null) { lv = n; lk = k; break; } } }
