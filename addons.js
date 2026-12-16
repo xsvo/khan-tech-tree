@@ -14,6 +14,76 @@ providers:[
  ['cc','Codecademy','Codecademy','https://www.codecademy.com/learn/','#7aa7ff']
 ],
 lanes:[['mind','Mind, law & philosophy','#c7a6ff']],
+// How overlapping courses relate, so finishing a deeper one can count for an easier one.
+//  'a>b'  a goes deeper and covers b: finishing a also completes b (never the other way round)
+//  'a=b'  about the same depth: finishing either one completes the other
+//  'a~b'  same subject but different ground: signposted only, each is counted on its own
+// Credit chains: if a>b and b=c, finishing a also completes c. Pairs listed in overlaps but not here count as '~'.
+ranks:[
+ // ---- maths ----
+ 'o1801>calc1 o1801>calc2 o1801>x_delftc1 o1801>f_calc1 x_delftc1=calc1 x_delftc1>f_calc1 calc1>f_calc1',
+ 'o1802>multi o1802>x_delftc2 x_delftc2=multi',
+ 'o1803>diffeq',
+ 'o1806>linalg o1806=x_utla x_utla>linalg',
+ 'o18700~x_utala',
+ 'o1805>f_prob o14381>o1805',
+ 'o18600=o6041 o18600=x_stat110 o6041=x_stat110',
+ 'o18112>o1804',
+ 'o18152~o18303',
+ 'o15053~x_epflopt',
+ // ---- computing ----
+ 'o6100=x_cs50p o6100>c_py x_cs50p>c_py c_py=py o6100~x_cs50x x_cs50x~c_cspath',
+ 'o60002~x_dspy o60002~f_pydata x_dspy=f_pydata',
+ 'o6006>c_dsa o6006>x_gtds1 x_gtds1>c_lds c_dsa>c_lds c_dsa>c_cds',
+ 'o6005~x_ubcse',
+ 'o6858~o6857',
+ 'o6035=x_compilers',
+ 'o6837=x_ucsdcg',
+ 'o6034~x_cs50ai',
+ 'o6036=x_ucsdml o6036>x_dsml',
+ 'o67960>o6s191',
+ 'o6s897>f_ml4h',
+ 'x_cs50w~c_fs c_fs>c_fe c_fs>c_be',
+ 'x_cs50sql>c_sql',
+ 'x_cprog=c_c',
+ 'x_rbasics=c_r',
+ 'x_dsinf~c_dsinf',
+ 'x_statr~f_stats',
+ 'c_stats~apstat',
+ 'c_html~js c_css~js c_js~js',
+ // ---- physics and engineering ----
+ 'o6002~ee o6002~f_ee',
+ 'o6341>x_epfldsp',
+ 'o6302=o1606',
+ 'o2003=o1607',
+ 'o801>apc',
+ 'o804=x_gtqm o804>x_sqm1 x_gtqm>x_sqm1 o805>x_sqm2',
+ 'o8033>o820',
+ 'o12340>x_sdgclimate o12340>f_climate x_sdgclimate=f_climate',
+ // ---- chemistry and biology ----
+ 'o3091~o5111 o5111>apchem',
+ 'o512~orgo',
+ 'o560~x_sthermo o560~x_hthermo x_sthermo~x_hthermo',
+ 'o561~o573',
+ 'o507=o705 o507=x_hbiochem o705=x_hbiochem o507>f_biochem o705>f_biochem x_hbiochem>f_biochem',
+ 'o7016>apbio',
+ 'o901~o913 o901~x_hneuro3 o913~x_hneuro3',
+ // ---- economics and business ----
+ 'o1401>micro o1401>apmicro o1401>x_hecon apmicro>x_hecon o1401~o15010',
+ 'o1402>macro o1402>apmacro',
+ 'o15401>x_colcf',
+ 'o15501>x_lseacc',
+ 'o15390~x_htechent',
+ // ---- humanities ----
+ 'o2400~x_uqphil',
+ 'o24231~x_justice o24231~f_ethics x_justice~f_ethics',
+ 'o1720~x_hgov o1720~x_hpolinst x_hgov~apgov',
+ 'o21l001~x_hlit',
+ 'o21l004~f_frost',
+ 'o21m051=x_berklee o21m051>f_scores x_berklee>f_scores',
+ 'x_intlaw~f_hrlaw',
+ 'f_critical~crit',
+],
 courses:[
 // ---------- MIT OpenCourseWare: mathematics ----------
 ['o1801','ocw','math','Single Variable Calculus','18-01sc-single-variable-calculus-fall-2010/','precalc','free','calc1 calc2 x_delftc1 f_calc1','18.01SC'],

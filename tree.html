@@ -163,6 +163,17 @@ svg.focus .node.ovl{opacity:1}
 svg.focus .node.ovl .box{stroke:var(--gold);stroke-dasharray:4 3;stroke-width:3}
 .chip small{display:inline-block;margin-left:6px;font-size:11px;color:var(--mut)}
 .chip.ov{border-color:#8a6d1f;border-style:dashed}
+/* courses that count as complete because a deeper version is done */
+.node.cred .box{fill:#12302a;stroke-dasharray:6 3}
+.node.addon.cred .box{fill:#12302a}
+.node.cred .tick circle{fill:#0a0f1e;stroke:var(--ok);stroke-width:2}
+.node.cred .tick path{stroke:var(--ok)}
+.covd{margin:8px 0 2px;padding:8px 10px;border-radius:8px;font-size:13.5px;line-height:1.4;background:#0f2a20;border:1px dashed #2f8f5a;color:var(--ink)}
+.lnk{font:inherit;color:var(--ok);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.ovgrp{margin:8px 0 10px}
+.ovgrp>b{display:block;font:700 13px 'Chakra Petch',sans-serif;color:var(--gold)}
+.ovgrp>span{display:block;font-size:12.5px;color:var(--mut);margin:1px 0 6px;line-height:1.35}
+.ovgrp.r-loose>b{color:var(--mut)}
 .cost{margin:10px 0 2px;padding:8px 10px;border-radius:8px;font-size:13.5px;line-height:1.4;background:#0d1430;border:1px solid var(--line);color:var(--ink)}
 .cost b{display:block;font:700 14px 'Chakra Petch',sans-serif;margin-bottom:2px}
 .cost.c-free{border-color:#2f8f5a}.cost.c-free b{color:var(--ok)}

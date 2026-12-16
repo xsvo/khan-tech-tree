@@ -155,6 +155,14 @@ Object.values(N).forEach(n=>n.reqAll.concat(n.ovAll||[]).forEach(p=>{if(!N[p])th
 // overlaps work both ways
 Object.values(N).forEach(n=>n.ovSet=new Set(n.ovAll||[]));
 Object.values(N).forEach(n=>n.ovSet.forEach(o=>N[o].ovSet.add(n.id)));
+// how each overlap relates (addons.js ranks): REL[a][b] says what b is to a, and COV[a] holds what finishing a also completes
+const REL={},COV={};Object.keys(N).forEach(id=>{REL[id]={};COV[id]=new Set()});
+(AD.ranks||[]).join(' ').split(/\s+/).filter(Boolean).forEach(r=>{const m=r.match(/^([\w]+)([>=~])([\w]+)$/);
+ if(!m||!N[m[1]]||!N[m[3]]||!N[m[1]].ovSet.has(m[3]))throw new Error('bad rank '+r);const [,a,t,b]=m;
+ if(t==='>'){REL[a][b]='easier';REL[b][a]='deeper';COV[a].add(b)}
+ else if(t==='='){REL[a][b]=REL[b][a]='same';COV[a].add(b);COV[b].add(a)}
+ else REL[a][b]=REL[b][a]='loose'});
+const relOf=(a,b)=>REL[a][b]||'loose';
 let addOn={};try{addOn=JSON.parse(localStorage.getItem('kaTechTree.addons')||'{}')||{}}catch(e){}
 const provOn=k=>addOn[k]!==false;
 const LC={};LANES.forEach(([k,,c])=>LC[k]=c);
@@ -242,31 +250,43 @@ const keyLanes=()=>{document.getElementById('subjects').innerHTML=LANES.filter((
 const key=document.getElementById('key');if(innerWidth>700)key.open=false;
 
 // state: a course counts as complete only if its prerequisites are complete too
-const done=new Set();
-const ready=n=>n.req.every(p=>done.has(p));
-const status=id=>done.has(id)?'learned':ready(N[id])?'avail':'locked';
+// done holds the courses you ticked. cred holds courses that count as complete because a deeper (or
+// same-depth) version is done: they are worked out from done every time, never saved, so your own
+// ticks and Khan sync data stay exactly as they were.
+const done=new Set();let cred=new Map();
+const recred=()=>{cred=new Map();done.forEach(src=>{const st=[src];while(st.length){COV[st.pop()].forEach(c=>{if(!done.has(c)&&!cred.has(c)){cred.set(c,src);st.push(c)}})}})};
+const has=id=>done.has(id)||cred.has(id);
+const ready=n=>n.req.every(has);
+const status=id=>has(id)?'learned':ready(N[id])?'avail':'locked';
+// drop ticks whose prerequisites are no longer complete, repeating until nothing else falls away
+const prune=()=>{const lost=[];let ch=true;while(ch){ch=false;recred();ORDER.forEach(id=>{if(done.has(id)&&!ready(N[id])){done.delete(id);lost.push(id);ch=true}})}return lost};
 // ticks on courses in a switched-off layer are kept, so they come back when the layer does
-const restore=list=>{const want=new Set(list),on=new Set(ORDER);list.forEach(id=>{if(N[id]&&!on.has(id))done.add(id)});usedLv.forEach(l=>ORDER.filter(id=>N[id].lv===l).forEach(id=>{if(want.has(id)&&ready(N[id]))done.add(id)}))};
+const restore=list=>{const want=new Set(list),on=new Set(ORDER);list.forEach(id=>{if(N[id]&&!on.has(id))done.add(id)});
+ let ch=true;while(ch){ch=false;recred();ORDER.forEach(id=>{if(want.has(id)&&!done.has(id)&&ready(N[id])){done.add(id);ch=true}})}recred()};
 try{restore(JSON.parse(localStorage.getItem('kaTechTree.learned')||'[]'))}catch(e){}
 const hd=window.claude?.hot?.data;if(hd&&Array.isArray(hd.learned)){done.clear();restore(hd.learned)}
 window.claude?.hot?.snapshot?.(()=>({learned:[...done]}));
 const save=()=>{try{localStorage.setItem('kaTechTree.learned',JSON.stringify([...done]))}catch(e){}};
-const paint=()=>{ORDER.forEach(id=>{const g=nodeEl[id];g.classList.remove('learned','avail','locked');g.classList.add(status(id))});
- edges.forEach(e=>e.classList.toggle('done',done.has(e.dataset.a)&&done.has(e.dataset.b)));
+const paint=()=>{ORDER.forEach(id=>{const g=nodeEl[id];g.classList.remove('learned','avail','locked');g.classList.add(status(id));g.classList.toggle('cred',cred.has(id))});
+ edges.forEach(e=>e.classList.toggle('done',has(e.dataset.a)&&has(e.dataset.b)));
  if(SK)world.querySelectorAll('.mbar').forEach(r=>{const p=pct(skillsOf(N[r.dataset.m]));r.setAttribute('width',p?((NW-12)*p/100).toFixed(1):0)});
- document.getElementById('prog').textContent=`${ORDER.filter(i=>done.has(i)).length} / ${ORDER.length} complete`};
+ const nc=ORDER.filter(i=>cred.has(i)).length;
+ document.getElementById('prog').textContent=`${ORDER.filter(has).length} / ${ORDER.length} complete`+(nc?` (${nc} covered)`:'')};
 const toastEl=document.getElementById('toast');let tt=0;
 const toast=(msg,warn)=>{toastEl.textContent=msg;toastEl.classList.toggle('warn',!!warn);toastEl.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toastEl.hidden=true,3800)};
 const names=ids=>ids.length<=3?ids.map(i=>N[i].title).join(', '):ids.slice(0,3).map(i=>N[i].title).join(', ')+` and ${ids.length-3} more`;
 const desc=id=>{const out=new Set(),st=[id];while(st.length){N[st.pop()].kids.forEach(c=>{if(!out.has(c)){out.add(c);st.push(c)}})}return out};
 const anc=id=>{const out=new Set(),st=[id];while(st.length){N[st.pop()].req.forEach(p=>{if(!out.has(p)){out.add(p);st.push(p)}})}return out};
 const toggle=id=>{const n=N[id];
- if(done.has(id)){const lost=[...desc(id)].filter(d=>done.has(d));done.delete(id);lost.forEach(d=>done.delete(d));
-  toast(lost.length?`Unticked ${n.title}, plus ${lost.length} course${lost.length>1?'s':''} that built on it`:`Unticked ${n.title}`,true)}
- else if(!ready(n)){const miss=n.req.filter(p=>!done.has(p));toast(`Locked. Finish ${names(miss)} first`,true);return}
- else{const before=new Set(ORDER.filter(i=>status(i)==='avail'));done.add(id);
-  const fresh=n.kids.filter(k=>!before.has(k)&&status(k)==='avail');
-  toast(fresh.length?`${n.title} complete. Unlocked: ${names(fresh)}`:`${n.title} complete`+(n.kids.length?`. ${n.kids.length} course${n.kids.length>1?'s':''} still need other prerequisites`:''))}
+ if(done.has(id)){const hadCred=new Set(cred.keys());done.delete(id);const lost=prune(),un=[...hadCred].filter(c=>!has(c)&&ORDER.includes(c));
+  const bits=[];if(lost.length)bits.push(`${lost.length} ticked course${lost.length>1?'s':''} that built on it`);if(un.length)bits.push(`${un.length} course${un.length>1?'s':''} it covered`);
+  toast(`Unticked ${n.title}`+(bits.length?`, plus ${bits.join(' and ')}`:'')+(cred.has(id)?`. It still counts as complete because ${N[cred.get(id)].title} covers it`:''),true)}
+ else if(cred.has(id)){toast(`${n.title} already counts as complete because you finished ${N[cred.get(id)].title}`);return}
+ else if(!ready(n)){const miss=n.req.filter(p=>!has(p));toast(`Locked. Finish ${names(miss)} first`,true);return}
+ else{const before=new Set(ORDER.filter(i=>status(i)==='avail')),hadCred=new Set(cred.keys());done.add(id);recred();
+  const cov=ORDER.filter(c=>cred.has(c)&&!hadCred.has(c));
+  const fresh=ORDER.filter(k=>!before.has(k)&&status(k)==='avail');
+  toast(`${n.title} complete`+(cov.length?`. Also counts for ${names(cov)}`:'')+(fresh.length?`. Unlocked: ${names(fresh)}`:n.kids.length&&!cov.length?`. ${n.kids.length} course${n.kids.length>1?'s':''} still need other prerequisites`:''))}
  save();paint();if(selected)showPanel(selected)};
 
 // view
@@ -304,19 +324,28 @@ const focus=id=>{ORDER.forEach(i=>nodeEl[i].classList.remove('anc','desc','me','
 
 // panel
 const panel=document.getElementById('panel');
-const chip=(id,cls)=>{const P=N[id].prov&&PROV[N[id].prov];return `<button class="chip ${done.has(id)?'ok':cls}" data-go="${id}">${done.has(id)?'✓ ':''}${esc(N[id].title)}<small>${P?esc(P.short):'Khan'}</small></button>`};
-const showPanel=id=>{const openU=[...panel.querySelectorAll('details.unit[open] .uh span')].map(x=>x.textContent),sc=panel.scrollTop;const n=N[id],st=status(id),A=anc(id),miss=n.req.filter(p=>!done.has(p)),P=n.prov&&PROV[n.prov],ct=P&&costOf(n);
+const chip=(id,cls)=>{const P=N[id].prov&&PROV[N[id].prov];return `<button class="chip ${has(id)?'ok':cls}" data-go="${id}">${has(id)?'✓ ':''}${esc(N[id].title)}<small>${P?esc(P.short):'Khan'}${cred.has(id)?' · covered':''}</small></button>`};
+// overlaps grouped by how they compare, so it's clear which one to pick and which counts for which
+const OVG=[['deeper','Goes deeper','Harder and covers more. Finishing it also completes this course. Good if you already know the basics.'],
+ ['same','About the same depth','Finishing either one completes the other, so you only need one.'],
+ ['easier','Easier version','A gentler start that covers less. Finishing this course also completes it, but it does not count towards this one.'],
+ ['loose','Related, counted separately','Same subject from a different angle. Some material is shared, but each is ticked on its own.']];
+const ovHtml=n=>{if(!n.ov.length)return '';
+ return `<h3>Overlaps with</h3><div class="need" style="margin:0 0 4px">These cover much of the same material. New to the subject? Start with an easier one. Already know it? Go straight to a deeper one.</div>`+
+ OVG.map(([r,h,t])=>{const ids=n.ov.filter(o=>relOf(n.id,o)===r);return ids.length?`<div class="ovgrp r-${r}"><b>${h}</b><span>${t}</span><div class="chips">${ids.map(o=>chip(o,'ov')).join('')}</div></div>`:''}).join('')};
+const showPanel=id=>{const openU=[...panel.querySelectorAll('details.unit[open] .uh span')].map(x=>x.textContent),sc=panel.scrollTop;const n=N[id],st=status(id),A=anc(id),miss=n.req.filter(p=>!has(p)),P=n.prov&&PROV[n.prov],ct=P&&costOf(n);
  panel.innerHTML=`<button class="close" data-close aria-label="Close">✕</button>
 ${P?`<div class="meta"><span class="dot" style="background:${P.color}"></span><b style="color:var(--ink)">${esc(P.name)}</b>${n.by?` · ${esc(n.by)}`:''}</div>`:''}
 <div class="meta"><span class="dot" style="background:${LC[n.lane]}"></span>${esc(laneName(n.lane))} · Level ${rowOf[n.lv]+1} (${esc(eraName(n.lv))})</div>
 <h2>${esc(n.title)}</h2>
-<div class="meta"><span class="status" style="color:${st==='learned'?'var(--ok)':st==='avail'?'var(--cyan)':'var(--mut)'}">${st==='learned'?'Complete':st==='avail'?'Ready to start':'Locked'}</span>${A.size?`<span>${A.size} course${A.size>1?'s':''} in its full prerequisite chain</span>`:'<span>The starting point</span>'}</div>
+<div class="meta"><span class="status" style="color:${st==='learned'?'var(--ok)':st==='avail'?'var(--cyan)':'var(--mut)'}">${cred.has(id)?'Complete (covered)':st==='learned'?'Complete':st==='avail'?'Ready to start':'Locked'}</span>${A.size?`<span>${A.size} course${A.size>1?'s':''} in its full prerequisite chain</span>`:'<span>The starting point</span>'}</div>
 ${P?`<div class="cost c-${ct[1]}"><b>${esc(ct[0])}</b> ${esc(ct[2])}</div>`:''}
-<div class="acts"><a class="btn go" href="${n.url}" target="_blank" rel="noopener">Open on ${P?esc(P.name):'Khan Academy'} ↗</a><button class="btn learn ${done.has(id)?'on':''}" data-learn="${id}" ${st==='locked'?'disabled':''}>${done.has(id)?'✓ Complete':'Mark complete'}</button></div>
+<div class="acts"><a class="btn go" href="${n.url}" target="_blank" rel="noopener">Open on ${P?esc(P.name):'Khan Academy'} ↗</a><button class="btn learn ${has(id)?'on':''}" data-learn="${id}" ${st==='locked'||cred.has(id)?'disabled':''}>${done.has(id)?'✓ Complete':cred.has(id)?'✓ Covered':'Mark complete'}</button></div>
+${cred.has(id)?`<div class="covd">Counts as complete because you finished <button class="lnk" data-go="${cred.get(id)}">${esc(N[cred.get(id)].title)}</button>, which covers this course. Untick that one and this goes back to how it was.</div>`:''}
 ${st==='locked'?`<div class="need">Unlocks after you complete ${miss.length} more prerequisite${miss.length>1?'s':''}.</div>`:''}
 ${n.req.length?`<h3>Requires (${n.req.length-miss.length} of ${n.req.length} complete)</h3><div class="chips">${n.req.map(p=>chip(p,'gold')).join('')}</div>`:''}
 ${n.kids.length?`<h3>Unlocks</h3><div class="chips">${n.kids.map(c=>chip(c,'cy')).join('')}</div>`:''}
-${n.ov.length?`<h3>Overlaps with</h3><div class="need" style="margin:0 0 6px">These cover much of the same material, so you may only need one of them.</div><div class="chips">${n.ov.map(o=>chip(o,'ov')).join('')}</div>`:''}
+${ovHtml(n)}
 ${skillsHtml(n)}
 ${n.also.length?`<h3>Other versions of this course</h3><div class="links">${n.also.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}</div>`:''}`;
  panel.hidden=false;panel.querySelectorAll('details.unit').forEach(d=>{if(openU.includes(d.querySelector('.uh span').textContent))d.open=true});panel.scrollTop=sc};
@@ -369,7 +398,7 @@ document.getElementById('zout').onclick=()=>zc(.8);
 document.getElementById('fit').onclick=fitAll;
 document.getElementById('home').onclick=home;
 const rb=document.getElementById('reset');let rt=0;
-rb.onclick=()=>{if(rb.dataset.arm){done.clear();save();paint();if(selected)showPanel(selected);delete rb.dataset.arm;rb.textContent='Reset';clearTimeout(rt)}
+rb.onclick=()=>{if(rb.dataset.arm){done.clear();recred();save();paint();if(selected)showPanel(selected);delete rb.dataset.arm;rb.textContent='Reset';clearTimeout(rt)}
  else{rb.dataset.arm=1;rb.textContent='Clear all progress?';rt=setTimeout(()=>{delete rb.dataset.arm;rb.textContent='Reset'},3500)}};
 const q=document.getElementById('q');
 const runSearch=()=>{const s=q.value.trim().toLowerCase();ORDER.forEach(id=>nodeEl[id].classList.remove('hit'));
@@ -387,7 +416,7 @@ const COSTNOTE={ocw:'Everything free (open course materials, no certificate)',ed
 const listAddons=()=>{alist.innerHTML=Object.values(PROV).map(p=>`<label class="prov"><input type="checkbox" data-prov="${p.k}" ${provOn(p.k)?'checked':''}><span class="sw" style="background:${p.color}"></span><span><b>${esc(p.name)}</b><small>${p.ids.length} courses · ${esc(COSTNOTE[p.k]||'')}</small></span></label>`).join('')};
 const rebuild=()=>{const keep=selected;hovered=null;build();
  // drop ticks whose prerequisites changed (lowest level first, so knock-ons are caught)
- usedLv.forEach(l=>ORDER.filter(id=>N[id].lv===l).forEach(id=>{if(done.has(id)&&!ready(N[id]))done.delete(id)}));
+ prune();
  save();keyLanes();addonLabel();paint();apply();runSearch();
  if(keep&&N[keep]&&ORDER.includes(keep))select(keep,false);else select(null)};
 document.getElementById('addons').onclick=()=>{listAddons();amodal.hidden=false};
@@ -409,7 +438,7 @@ const applyRemote=(levels,quiet)=>{if(!levels)return;if(!qIndex)buildIndex();let
  for(const [k,v] of Object.entries(levels)){let key=k;const m=k.match(/^(quiz|test):(.+)$/);if(m){key=qIndex[m[2]];if(!key)continue}
   const l=Math.max(0,Math.min(4,+v||0));if((lvl[key]||0)!==l){if(l)lvl[key]=l;else delete lvl[key];n++}}
  saveLv();const ticked=[];
- if(document.getElementById('autodone').checked&&SK){usedLv.forEach(L=>ORDER.filter(id=>N[id].lv===L).forEach(id=>{const sk=skillsOf(N[id]);if(sk.length&&!done.has(id)&&ready(N[id])&&sk.every(i=>(lvl[exInfo(i)[0]]||0)>=3)){done.add(id);ticked.push(id)}}));save()}
+ if(document.getElementById('autodone').checked&&SK){usedLv.forEach(L=>ORDER.filter(id=>N[id].lv===L).forEach(id=>{const sk=skillsOf(N[id]);if(sk.length&&!done.has(id)&&ready(N[id])&&sk.every(i=>(lvl[exInfo(i)[0]]||0)>=3)){done.add(id);recred();ticked.push(id)}}));save()}
  paint();if(selected)showPanel(selected);
  if(n&&!quiet)toast(`Khan sync: ${n} update${n>1?'s':''}`+(ticked.length?`. Completed: ${names(ticked)}`:''))};
 const showStatus=st=>{st=st||{};const c=Object.keys(st.levels||{}).length;
