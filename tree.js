@@ -442,7 +442,7 @@ const applyRemote=(levels,quiet)=>{if(!levels)return;if(!qIndex)buildIndex();let
  paint();if(selected)showPanel(selected);
  if(n&&!quiet)toast(`Khan sync: ${n} update${n>1?'s':''}`+(ticked.length?`. Completed: ${names(ticked)}`:''))};
 const showStatus=st=>{st=st||{};const c=Object.keys(st.levels||{}).length;
- sstat.innerHTML=hasExt?`Last update from Khan: <b>${ago(st.updated)}</b><br>${c} skills, quizzes and tests read so far${st.full&&st.full.running?`<br>Refreshing all courses: ${st.full.done} of ${st.full.total}`:st.full&&st.full.finished?`<br>Last full refresh: ${ago(st.full.finished)}`:''}${st.signedOut?'<br><b style="color:var(--gold)">Khan says you are signed out. Sign in at khanacademy.org in this browser.</b>':''}`:'Open this page from the Tech Tree for Khan Academy extension to sync automatically.';
+ sstat.innerHTML=hasExt?`Last update from Khan: <b>${ago(st.updated)}</b><br>${c} skills, quizzes and tests read so far${st.full&&st.full.running?`<br>Refreshing all courses: ${st.full.done} of ${st.full.total}`:st.full&&st.full.finished?`<br>Last full refresh: ${ago(st.full.finished)}`:''}${st.signedOut?'<br><b style="color:var(--gold)">Khan says you are signed out. Sign in at khanacademy.org in this browser.</b>':''}`:'Open this page from the Free Learning Tech Tree extension to sync automatically.';
  document.getElementById('sync').textContent=st.full&&st.full.running?`Syncing ${st.full.done}/${st.full.total}`:'Khan sync · '+ago(st.updated)};
 document.getElementById('sync').onclick=()=>{modal.hidden=false;mres.textContent=''};
 document.getElementById('mclose').onclick=()=>modal.hidden=true;

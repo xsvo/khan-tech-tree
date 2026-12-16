@@ -1,4 +1,4 @@
-# Tech Tree for Khan Academy (Chrome extension)
+# Free Learning Tech Tree (Chrome extension)
 
 An alternative front end to Khan Academy: every course laid out as a video-game style tech tree, with foundational skills branching into more advanced ones. Your Khan Academy mastery progress syncs into the tree automatically while you browse khanacademy.org.
 
@@ -15,7 +15,7 @@ On Khan Academy's end-of-practice, quiz and test summary, every skill in **Skill
 Chrome deletes everything an extension has saved (ticked courses, skill levels, synced Khan progress) when you click **Remove**. So to update:
 
 1. Replace the files in the **same folder** you loaded the extension from with the new ones.
-2. On `chrome://extensions`, press the **reload** arrow on the Tech Tree for Khan Academy card.
+2. On `chrome://extensions`, press the **reload** arrow on the Free Learning Tech Tree card.
 
 Never use **Remove** to update. If you need to remove or move the extension, open the tree and use **Backup → Save backup file** first, then **Restore from file…** after reinstalling.
 

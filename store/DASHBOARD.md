@@ -1,7 +1,7 @@
 # Privacy practices tab: answers to paste
 
 ## Single purpose description
-Shows the user's Khan Academy courses as an interactive tech tree (a map of which courses lead to which), and keeps it updated with the user's own Khan Academy progress so they can see what to learn next.
+Shows Khan Academy courses (and optional free and paid courses from other providers) as an interactive tech tree, a map of which courses lead to which, and keeps it updated with the user's own Khan Academy progress so they can see what to learn next.
 
 ## Permission justifications
 

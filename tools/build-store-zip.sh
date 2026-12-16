@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 ver=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' manifest.json)
-out=${1:-dist/tech-tree-for-khan-academy-$ver.zip}
+out=${1:-dist/free-learning-tech-tree-$ver.zip}
 mkdir -p "$(dirname "$out")"
 rm -f "$out"
 zip -q -X -r "$out" manifest.json background.js courses.js inject.js bridge.js overlay.js \

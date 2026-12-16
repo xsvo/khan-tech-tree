@@ -52,8 +52,8 @@ const exportBackup = async () => {
 };
 
 const parseBackup = text => {
-  let d; try { d = JSON.parse(text); } catch (e) { throw new Error('That file is not a Tech Tree for Khan Academy backup (it is not valid JSON).'); }
-  if (!isObj(d) || d.format !== FORMAT) throw new Error('That file is not a Tech Tree for Khan Academy backup.');
+  let d; try { d = JSON.parse(text); } catch (e) { throw new Error('That file is not a Free Learning Tech Tree backup (it is not valid JSON).'); }
+  if (!isObj(d) || d.format !== FORMAT) throw new Error('That file is not a Free Learning Tech Tree backup.');
   if (+d.version > VERSION) throw new Error('That backup was made by a newer version of the extension. Update the extension first.');
   const l = isObj(d.local) ? d.local : {}, e = isObj(d.ext) ? d.ext : null;
   return {
