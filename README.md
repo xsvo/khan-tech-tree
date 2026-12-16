@@ -8,6 +8,17 @@ An alternative front end to Khan Academy: every course laid out as a video-game 
 3. Click "Load unpacked" and pick this folder.
 4. Click the extension icon to open the tree.
 
+## Updating without losing your progress
+Chrome deletes everything an extension has saved (ticked courses, skill levels, synced Khan progress) when you click **Remove**. So to update:
+
+1. Replace the files in the **same folder** you loaded the extension from with the new ones.
+2. On `chrome://extensions`, press the **reload** arrow on the Khan Tech Tree card.
+
+Never use **Remove** to update. If you need to remove or move the extension, open the tree and use **Backup → Save backup file** first, then **Restore from file…** after reinstalling.
+
+## Backup and restore
+The **Backup** button saves all progress to a JSON file: courses you ticked, skill levels, add-on choices, and the levels and settings synced from Khan Academy. Restoring can either **merge** the file into what's already there (every tick is kept, and each skill keeps its higher level) or **replace** it.
+
 Manifest V3, plain JS, no build step. Not affiliated with Khan Academy.
 
 ## Add-on courses
