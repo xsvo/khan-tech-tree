@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Khan Tech Tree",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Khan Academy courses as a game tech tree, kept in sync with your real Khan Academy progress.",
   "action": { "default_title": "Open Khan Tech Tree" },
   "background": { "service_worker": "background.js" },
