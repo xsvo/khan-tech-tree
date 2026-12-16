@@ -91,7 +91,8 @@ chrome.runtime.onStartup.addListener(schedule);
 chrome.alarms.onAlarm.addListener(async a => {
   if (a.name !== 'fullRefresh') return;
   const st = await chrome.storage.local.get(['settings', 'full']);
-  if (st.settings && st.settings.autoRefresh === false) return;
+  // Off by default: the user switches the 12-hour refresh on in the Khan sync panel.
+  if (!(st.settings && st.settings.autoRefresh === true)) return;
   if (st.full && st.full.finished && Date.now() - st.full.finished < 11 * 3600e3) return;
   fullRefresh();
 });

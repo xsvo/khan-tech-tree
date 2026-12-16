@@ -5,7 +5,7 @@ Everything to upload or paste is ready in this folder.
 
 | What | Where |
 |---|---|
-| Upload package | `tech-tree-for-khan-academy-1.3.0.zip` (rebuild any time with `sh tools/build-store-zip.sh`) |
+| Upload package | `tech-tree-for-khan-academy-1.3.1.zip` (rebuild any time with `sh tools/build-store-zip.sh`) |
 | Listing text and images | `LISTING.md`, `images/` |
 | Privacy tab answers | `DASHBOARD.md` |
 | Privacy policy page | `docs/privacy.html`, served by GitHub Pages |
@@ -26,7 +26,7 @@ Everything to upload or paste is ready in this folder.
    - Note: the account email can't be changed later without moving to a new developer account.
 
 ## 3. Upload the extension
-1. In the dashboard click **New item** and upload `tech-tree-for-khan-academy-1.3.0.zip`.
+1. In the dashboard click **New item** and upload `tech-tree-for-khan-academy-1.3.1.zip`.
 2. **Store listing** tab: paste the fields from `LISTING.md` and upload the images from `images/`.
 3. **Privacy** tab: paste from `DASHBOARD.md` (single purpose, a justification per permission, "No" for remote code, the data boxes to tick, the three certifications, privacy policy URL).
 4. **Distribution** tab: Free, all regions. Choose **Public**, or **Unlisted** if you want to try it through a link before anyone can find it.
@@ -41,12 +41,12 @@ The store version gets a different extension ID from your unpacked copy, so it s
 3. Then switch off or remove the unpacked copy at `chrome://extensions`, so the two don't both sync and both refresh in the background.
 
 ## 5. Publishing updates later
-1. Raise `"version"` in `manifest.json` (for example 1.3.0 → 1.3.1). The store refuses a package with the same or a lower version.
+1. Raise `"version"` in `manifest.json` (for example 1.3.1 → 1.3.2). The store refuses a package with the same or a lower version.
 2. Run `sh tools/build-store-zip.sh`.
 3. In the dashboard open the item → **Package → Upload new package**, then **Submit for review**. Users get the update automatically, and their progress is kept.
 
 ## Review risks to know about
 - **Name and trademark.** The store rejects names that suggest an official product. "Tech Tree for Khan Academy" uses Khan Academy only to say what it works with, and the listing, the tree page and the website all say it is not affiliated with Khan Academy. Avoid "Khan Tech Tree" or Khan Academy's logo or green leaf colours in the icon. Khan Academy could still ask for a change; if so, renaming is a new version, not a new listing.
-- **The 12-hour background refresh** opens about 90 Khan Academy pages in a minimised window. Reviewers may ask about it, and a window appearing on its own can surprise users. It is explained in the description, the permission justification and the privacy policy, and users can turn it off. If review pushes back, the fallback is to make it off by default.
+- **The background refresh** opens about 90 Khan Academy pages in a minimised window. It is now off by default: it runs when the user presses "Refresh all courses now", or every 12 hours only if they switch that on in Khan sync. It is explained in the permission justification and the privacy policy.
 - **Reading Khan Academy's data requests.** `inject.js` wraps `fetch`/`XMLHttpRequest` on khanacademy.org to copy Khan's own progress responses. It only looks at `/api/internal/graphql/` responses and sends nothing off the device. That is stated in the host permission justification; be ready to repeat it if asked.
 - Khan Academy's terms discourage automated access to its site. The extension only loads pages as the signed-in user would, at a low rate, but it's worth knowing.

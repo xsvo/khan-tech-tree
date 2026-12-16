@@ -20,14 +20,14 @@
 <tr><th>Data</th><th>Why</th></tr>
 <tr><td>Skill, quiz and test levels read from Khan Academy, and the internal content ids that link them to skills</td><td>To show your progress in the tree</td></tr>
 <tr><td>Courses you tick as complete, skill levels, and which add-on course providers you switched on</td><td>To remember your tree between visits</td></tr>
-<tr><td>Your settings (such as the 12-hour background refresh)</td><td>To remember your choices</td></tr>
+<tr><td>Your settings (such as whether the 12-hour background refresh is on)</td><td>To remember your choices</td></tr>
 <tr><td>A small diagnostics log: names of Khan Academy data requests seen, the paths of the last 20 Khan Academy pages that sent progress (for example <code>/math/algebra</code>), and short examples of the data's structure (field names, not values)</td><td>To help fix the sync if Khan Academy changes its site. It stays on your device and is only shared if you press <b>Copy diagnostics</b> and paste it somewhere yourself.</td></tr>
 </table>
 
 <h2>What it sends, and to whom</h2>
 <ul>
 <li><b>Nothing to the developer or any third party.</b> The extension has no server and contains no analytics, tracking, advertising or remote code.</li>
-<li><b>Khan Academy:</b> if the background refresh is on (you can turn it off in <b>Khan sync</b>), about every 12 hours the extension opens Khan Academy course pages in a minimised window, so Khan Academy's own pages load your latest progress. These are normal page visits by your browser, under your own Khan Academy sign-in, and are covered by <a href="https://www.khanacademy.org/about/privacy-policy">Khan Academy's privacy policy</a>.</li>
+<li><b>Khan Academy:</b> when you press <b>Refresh all courses now</b>, or about every 12 hours if you switch on the background refresh in <b>Khan sync</b> (it is off by default), the extension opens Khan Academy course pages in a minimised window, so Khan Academy's own pages load your latest progress. These are normal page visits by your browser, under your own Khan Academy sign-in, and are covered by <a href="https://www.khanacademy.org/about/privacy-policy">Khan Academy's privacy policy</a>.</li>
 <li><b>Course links:</b> when you click a link to a course on Khan Academy, MIT OpenCourseWare, edX, FutureLearn or Codecademy, your browser opens that site as with any link. The extension sends those sites nothing.</li>
 </ul>
 

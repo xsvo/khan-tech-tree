@@ -449,7 +449,7 @@ document.getElementById('mclose').onclick=()=>modal.hidden=true;
 modal.addEventListener('pointerdown',e=>e.stopPropagation());
 modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
 if(hasExt){
- chrome.storage.local.get(['levels','updated','full','signedOut','settings'],st=>{applyRemote(st.levels,true);showStatus(st);document.getElementById('autorefresh').checked=!(st.settings&&st.settings.autoRefresh===false)});
+ chrome.storage.local.get(['levels','updated','full','signedOut','settings'],st=>{applyRemote(st.levels,true);showStatus(st);document.getElementById('autorefresh').checked=!!(st.settings&&st.settings.autoRefresh===true)});
  chrome.storage.onChanged.addListener((ch,area)=>{if(area!=='local')return;chrome.storage.local.get(['levels','updated','full','signedOut'],st=>{if(ch.levels)applyRemote(st.levels);showStatus(st)})});
  document.getElementById('refreshall').onclick=()=>{chrome.runtime.sendMessage({type:'fullRefresh'});mres.textContent='Started. It runs in a minimised window; you can keep using the tree.'};
  document.getElementById('autorefresh').onchange=e=>chrome.storage.local.get('settings',st=>chrome.storage.local.set({settings:Object.assign({},st.settings,{autoRefresh:e.target.checked})}));

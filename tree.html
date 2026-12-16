@@ -246,11 +246,11 @@ svg.focus .node.ovl .box{stroke:var(--gold);stroke-dasharray:4 3;stroke-width:3}
  </div></div>
  <div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-labelledby="sh">
   <h2 id="sh">Khan Academy sync</h2>
-  <div class="note">This extension reads your progress from khanacademy.org while you're signed in there. It updates on its own whenever you use Khan Academy in this browser, and refreshes every course in the background on a schedule.</div>
+  <div class="note">This extension reads your progress from khanacademy.org while you're signed in there. It updates on its own whenever you use Khan Academy in this browser. To catch up on every course at once, press Refresh all courses now.</div>
   <h3 style="font:600 13px 'Chakra Petch',sans-serif;color:var(--mut);margin:14px 0 4px">Status</h3>
   <div id="sstat" style="font-size:14px"></div>
   <div class="acts"><button id="refreshall" class="btn go">Refresh all courses now</button><button id="mclose">Close</button></div>
-  <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="autorefresh"> Refresh all courses in the background every 12 hours (opens a minimised window for a few minutes)</label>
+  <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="autorefresh"> Also refresh all courses in the background every 12 hours (off by default; opens a minimised window for a few minutes)</label>
   <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="autodone" checked> Tick a course complete when every skill in it is Proficient or Mastered (if it's unlocked)</label>
   <div class="acts"><button id="diag" class="chip">Copy diagnostics</button><span class="note" id="mres"></span></div>
  </div></div>

@@ -23,7 +23,7 @@ Tech Tree for Khan Academy lays out every Khan Academy course as a video-game st
 FEATURES
 • Over 100 Khan Academy courses, from Khan Academy Kids to university-level math, science, computing, humanities and test prep, arranged by difficulty level.
 • Click any course to light up its full route: everything you need first, and everything it leads to.
-• Your real progress syncs in automatically: while you are signed in on khanacademy.org, the tree picks up your skill levels (Familiar, Proficient, Mastered) and quiz and test results.
+• Your real progress syncs in automatically: while you are signed in on khanacademy.org, the tree picks up your skill levels (Familiar, Proficient, Mastered) and quiz and test results. A "Refresh all courses" button catches up on everything at once, and you can choose to have it run every 12 hours.
 • Skill view: every course lists its units and exercises with your level for each one, linking straight to the practice.
 • Optional: tick a course complete automatically once every skill in it is Proficient or better.
 • Quick practice links: on Khan Academy's end-of-practice summary, skills that are not yet Mastered become clickable.
