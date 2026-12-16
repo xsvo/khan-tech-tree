@@ -284,7 +284,7 @@ const home=()=>{const W=stage.clientWidth,H=stage.clientHeight,nk=W<=700?.62:.85
 const centerOn=id=>{const n=N[id],W=stage.clientWidth,H=stage.clientHeight,pw=W>700&&!panel.hidden?360:0,oy=W<=700&&!panel.hidden?H*.28:0,nk=Math.max(k,.85);
  glide(nk,(W-pw)/2-n.cx*nk,(H/2-oy)-(n.y+NH/2)*nk)};
 
-// highlight
+// highlight: a clicked course locks its route; hovering only previews when nothing is locked
 let selected=null,hovered=null;
 const focus=id=>{ORDER.forEach(i=>nodeEl[i].classList.remove('anc','desc','me','ovl'));edges.forEach(e=>e.classList.remove('anc','desc'));ovG.innerHTML='';
  if(!id){svg.classList.remove('focus');return}
@@ -323,7 +323,7 @@ const skillsHtml=n=>{if(!SK)return '';const us=unitsOf(n);if(!us.length)return '
 ${cc?`<div class="unit cc"><div class="rows" style="padding-top:8px">${row('q:'+crs(n)+'/'+cc[0],'Course challenge: '+n.title,n.url+'/'+cc[0],'C')}</div></div>`:''}
 <div class="sk">${us.map(([us_,ut,ids])=>{const up=pct(ids),qt=qtOf(n,us_);
   return `<details class="unit"><summary><div class="uh"><span>${esc(ut)}</span><small>${ids.length?`${up}% · ${ids.length} skills`:'videos & articles'}${qt.length?` · ${qt.length} quiz${qt.length>1?'zes & tests':'/test'}`:''}</small></div>${ids.length||qt.length?`<div class="sq">${sqs(ids)}${qt.length?'<i class="gap"></i>':''}${qt.map(([r,,ty])=>`<i class="q l${lvl[qkey(n,us_,r)]||0} t">${ty===2?'T':'Q'}</i>`).join('')}</div>`:''}</summary><div class="rows"><a class="ulink" href="${n.url}/${encodeURIComponent(us_)}" target="_blank" rel="noopener">Open unit on Khan Academy ↗</a>${ids.map(i=>{const [sl,tt]=exInfo(i);return row(sl,tt,`${KA}/e/${encodeURIComponent(sl)}`)}).join('')}${qt.length?`<div class="qh">Quizzes and unit test</div>${qt.map(([r,tt,ty])=>row(qkey(n,us_,r),tt,`${n.url}/${us_}/${r}`,ty===2?'T':'Q')).join('')}`:''}</div></details>`}).join('')}</div>`};
-const select=(id,center)=>{selected=id;if(!id){panel.hidden=true;focus(hovered);return}focus(id);showPanel(id);if(center)centerOn(id)};
+const select=(id,center)=>{selected=id;if(!id){panel.hidden=true;focus(null);return}focus(id);showPanel(id);if(center)centerOn(id)};
 panel.addEventListener('click',e=>{const g=e.target.closest('[data-go]'),l=e.target.closest('[data-learn]');
  if(e.target.closest('[data-close]'))select(null);
  else if(g)select(g.dataset.go,true);
@@ -336,15 +336,15 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('.panel,.zoom,.key,
  e.preventDefault();window.getSelection?.()?.removeAllRanges();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});stage.setPointerCapture(e.pointerId);
  if(pts.size===1){start={x:e.clientX,y:e.clientY,tx,ty};moved=0;downNode=e.target.closest('.node')?.dataset.id||null;downTick=e.target.closest('.tick')?.dataset.tick||null}
  if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k};moved=99}});
-stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)){if(e.pointerType==='mouse'){const id=e.target.closest('.node')?.dataset.id||null;if(id!==hovered){hovered=id;focus(id||selected)}}return}
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)){if(e.pointerType==='mouse'){const id=e.target.closest('.node')?.dataset.id||null;if(id!==hovered){hovered=id;if(!selected)focus(id)}}return}
  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=stage.getBoundingClientRect();
  if(pts.size===2&&pinch){const[a,b]=[...pts.values()];zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);return}
  if(start){const dx=e.clientX-start.x,dy=e.clientY-start.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>5){stage.classList.add('drag');cancelAnimationFrame(anim);tx=start.tx+dx;ty=start.ty+dy;apply()}}});
 const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
- if(pts.size===0){if(moved<6&&start){if(downTick)toggle(downTick);else select(downNode,false)}start=null;pinch=null;stage.classList.remove('drag')}
+ if(pts.size===0){if(moved<6&&start){if(downTick)toggle(downTick);else select(downNode&&downNode===selected?null:downNode,false)}start=null;pinch=null;stage.classList.remove('drag')}
  else if(pts.size===1){const p=[...pts.values()][0];start={x:p.x,y:p.y,tx,ty};pinch=null}};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pts.size){hovered=null;focus(selected)}});
+stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pts.size){hovered=null;if(!selected)focus(null)}});
 stage.addEventListener('wheel',e=>{if(e.target.closest('.panel,.key,.modal'))return;e.preventDefault();cancelAnimationFrame(anim);const r=stage.getBoundingClientRect();
  if(!e.ctrlKey&&(e.deltaX!==0||e.shiftKey)){tx-=e.shiftKey?e.deltaY:e.deltaX;if(!e.shiftKey)ty-=e.deltaY;apply()}
  else zoomAt(e.clientX-r.left,e.clientY-r.top,k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)))},{passive:false});
