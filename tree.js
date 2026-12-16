@@ -140,77 +140,113 @@ const D=[
 ];
 
 // left-to-right placement of subjects as the tree fans out: humanities left, sciences right, math up the middle
-const LW={arts:-6,hist:-5,ela:-4,life:-3,test:-2,econ:-1.2,early:0,math:0,mtrack:.9,stats:1.6,cs:2.6,phys:3.6,chem:4.6,bio:5.6,earth:6.6};
+const LW={arts:-6,mind:-5.5,hist:-5,ela:-4,life:-3,test:-2,econ:-1.2,early:0,math:0,mtrack:.9,stats:1.6,cs:2.6,phys:3.6,chem:4.6,bio:5.6,earth:6.6};
 
 const sp=s=>s?s.split(' '):[];
-const N={},ORDER=[];
-D.forEach(([id,lane,min,title,path,req,alt,also])=>{N[id]={id,lane,min,title,url:KA+path,req:sp(req),also:also.map(([l,p])=>[l,KA+p]),kids:[]};ORDER.push(id)});
-ORDER.forEach(id=>N[id].req.forEach(p=>{if(!N[p])throw new Error('missing '+p);N[p].kids.push(id)}));
-const lev=n=>{if(n.lv!=null)return n.lv;let c=n.min;n.req.forEach(p=>{c=Math.max(c,lev(N[p])+1)});return n.lv=c};
-ORDER.forEach(id=>lev(N[id]));
+const N={};let ORDER=[];
+D.forEach(([id,lane,min,title,path,req,alt,also])=>{N[id]={id,lane,min,title,url:KA+path,reqAll:sp(req),req:[],also:also.map(([l,p])=>[l,KA+p]),kids:[],ov:[]}});
+const KHAN=D.map(d=>d[0]);
+// optional add-on layers from other providers (addons.js), each one switchable
+const AD=self.KTT_ADDONS||{providers:[],lanes:[],courses:[]};
+const PROV={};AD.providers.forEach(([k,name,short,base,color])=>PROV[k]={k,name,short,base,color,ids:[]});
+AD.lanes.forEach(l=>LANES.push(l));
+AD.courses.forEach(([id,p,lane,title,path,req,cost,ov,by])=>{N[id]={id,lane,min:p==='cc'?0:14,title,url:PROV[p].base+path,reqAll:sp(req),req:[],also:[],kids:[],prov:p,cost,ovAll:sp(ov),ov:[],by};PROV[p].ids.push(id)});
+Object.values(N).forEach(n=>n.reqAll.concat(n.ovAll||[]).forEach(p=>{if(!N[p])throw new Error('missing '+p)}));
+// overlaps work both ways
+Object.values(N).forEach(n=>n.ovSet=new Set(n.ovAll||[]));
+Object.values(N).forEach(n=>n.ovSet.forEach(o=>N[o].ovSet.add(n.id)));
+let addOn={};try{addOn=JSON.parse(localStorage.getItem('kaTechTree.addons')||'{}')||{}}catch(e){}
+const provOn=k=>addOn[k]!==false;
 const LC={};LANES.forEach(([k,,c])=>LC[k]=c);
 const laneName=k=>LANES.find(l=>l[0]===k)[1];
+const eraName=l=>l<ERAS.length?ERAS[l]:'Research level';
+const lev=n=>{if(n.lv!=null)return n.lv;let c=n.min;n.req.forEach(p=>{c=Math.max(c,lev(N[p])+1)});return n.lv=c};
+// what a course costs, in a short tag for the node and a full sentence for the panel
+const COST={
+ free:()=>['Free','free','Free and open: lecture notes, videos and problem sets with no sign-up. Materials only, so there is no certificate or grading.'],
+ audit:p=>['Free to audit','part',`Free to audit on edX (audit access can be time-limited). The verified certificate is paid${p?`: $${p}`:''}.`],
+ flfree:()=>['Free','free','Free on FutureLearn: the university is paying for full access and a digital certificate for everyone who joins.'],
+ fllim:(w,p)=>['Free, limited','part',`Free to join with limited access (${w} weeks). Paying $${p} buys the full course and certificate, or it comes with a FutureLearn Unlimited subscription.`],
+ flsub:p=>['Paid','paid',`Paid: part of a FutureLearn ExpertTrack at $${p} a month after a short free trial.`],
+ ccfree:()=>['Free','free','Free course on Codecademy (needs a free account). The certificate of completion needs a paid Plus or Pro plan.'],
+ ccpro:()=>['Paid','paid','Paid: needs a Codecademy Plus or Pro subscription.']};
+const costOf=n=>{const [k,...a]=n.cost.split(':');return COST[k](...a)};
 // skills: units and exercises per course, loaded from skills.json beside the page
 let SK=null;const LVN=['Not started','Attempted','Familiar','Proficient','Mastered'],PTS=[0,0,50,80,100];
 let lvl={};try{lvl=JSON.parse(localStorage.getItem('kaTechTree.skills')||'{}')}catch(e){}
 const saveLv=()=>{try{localStorage.setItem('kaTechTree.skills',JSON.stringify(lvl))}catch(e){}};
 const exInfo=i=>{const e=SK.ex[i];return typeof e==='string'?[e.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),e]:e};
-const unitsOf=n=>SK&&SK.c[n.url.slice(KA.length)]||[];
+const unitsOf=n=>!n.prov&&SK&&SK.c[n.url.slice(KA.length)]||[];
 const skillsOf=n=>unitsOf(n).flatMap(u=>u[2]);
 const pct=ids=>{if(!ids.length)return null;let s=0;ids.forEach(i=>{s+=PTS[lvl[exInfo(i)[0]]||0]});return Math.round(s/ids.length)};
-
-// layout: one row per difficulty level, root at bottom centre, rows fan out upward
-const NW=168,NH=58,SPX=184,ROWH=128;
-const usedLv=[...new Set(ORDER.map(id=>N[id].lv))].sort((a,b)=>a-b);
-const rowOf={};usedLv.forEach((l,i)=>rowOf[l]=i);
-usedLv.forEach(l=>{
- const row=ORDER.filter(id=>N[id].lv===l).map(id=>N[id]);
- row.forEach(n=>{const ps=n.req.map(p=>N[p].cx);const bar=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:0;
-  n.tgt=n.req.length?bar*.5+LW[n.lane]*SPX*.62:0});
- row.sort((a,b)=>a.tgt-b.tgt);
- // pack left to right without overlap, then recentre on the targets
- let x=-1e9;row.forEach(n=>{n.cx=Math.max(n.tgt,x+SPX);x=n.cx});
- const shift=row.reduce((s,n)=>s+(n.tgt-n.cx),0)/row.length;row.forEach(n=>{n.cx+=shift});
- row.forEach(n=>{n.y=-rowOf[l]*ROWH})});
-const xs=ORDER.map(id=>N[id].cx);
-const MINX=Math.min(...xs)-NW/2-40,MAXX=Math.max(...xs)+NW/2+40,MINY=-(usedLv.length-1)*ROWH-40,MAXY=NH+40;
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wrap=(t,max)=>{const w=t.split(' '),L=[];let cur='';w.forEach(x=>{if((cur+' '+x).trim().length>max&&cur){L.push(cur);cur=x}else cur=(cur+' '+x).trim()});L.push(cur);if(L.length>2){L.length=2;L[1]=L[1].slice(0,max-1)+'…'}return L};
 
-// draw
-const svg=document.getElementById('svg'),world=document.getElementById('world');
-let h='';
-usedLv.forEach((l,i)=>{const y=-i*ROWH+NH/2;h+=`<line x1="${MINX-2000}" x2="${MAXX+2000}" y1="${y}" y2="${y}" stroke="#ffffff" stroke-opacity=".045" stroke-dasharray="2 8"/>`});
+// layout: one row per difficulty level, root at bottom centre, rows fan out upward.
+// A crowded level is staggered into several bands so it doesn't get absurdly wide.
+const NW=168,NH=58,SPX=184,ROWH=128,BAND=84,MAXROW=34;
+const svg=document.getElementById('svg'),world=document.getElementById('world'),lvEl=document.getElementById('levels');
+let usedLv=[],rowOf={},lvMid={},MINX=0,MAXX=0,MINY=0,MAXY=0,nodeEl={},edges=[],lvDivs=[],ovG=null;
 const edgePath=(a,b)=>{const x1=a.cx,y1=a.y,x2=b.cx,y2=b.y+NH,dy=Math.max(30,(y1-y2)*.5);return`M${x1} ${y1}C${x1} ${y1-dy} ${x2} ${y2+dy} ${x2} ${y2}`};
-ORDER.forEach(id=>{const n=N[id];n.req.forEach(p=>{h+=`<path class="edge" data-a="${p}" data-b="${id}" stroke="${LC[N[p].lane]}" d="${edgePath(N[p],n)}"/>`})});
-ORDER.forEach(id=>{const n=N[id],c=LC[n.lane],L=wrap(n.title,20),ty=L.length>1?20:27;
- h+=`<g class="node" tabindex="0" role="button" aria-label="${esc(n.title)}" data-id="${id}" transform="translate(${n.cx-NW/2},${n.y})">
+const build=()=>{
+ ORDER=KHAN.concat(...Object.values(PROV).filter(p=>provOn(p.k)).map(p=>p.ids));
+ const on=new Set(ORDER);
+ // a prerequisite in a switched-off layer is replaced by its own prerequisites
+ const eff=id=>N[id].reqAll.flatMap(p=>on.has(p)?[p]:eff(p));
+ ORDER.forEach(id=>{const n=N[id];n.req=[...new Set(eff(id))];n.kids=[];n.ov=[...n.ovSet].filter(o=>on.has(o));n.lv=null});
+ ORDER.forEach(id=>N[id].req.forEach(p=>N[p].kids.push(id)));
+ ORDER.forEach(id=>lev(N[id]));
+ usedLv=[...new Set(ORDER.map(id=>N[id].lv))].sort((a,b)=>a-b);
+ rowOf={};usedLv.forEach((l,i)=>rowOf[l]=i);
+ let base=0;
+ usedLv.forEach(l=>{
+  const row=ORDER.filter(id=>N[id].lv===l).map(id=>N[id]),nb=Math.ceil(row.length/MAXROW),gap=SPX/nb;
+  row.forEach(n=>{const ps=n.req.map(p=>N[p].cx);const bar=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:0;
+   n.tgt=n.req.length?bar*.5+LW[n.lane]*SPX*.62:0});
+  row.sort((a,b)=>a.tgt-b.tgt);
+  // pack left to right without overlap (bands interleave, so neighbours in one band stay a full slot apart), then recentre
+  let x=-1e9;row.forEach(n=>{n.cx=Math.max(n.tgt,x+gap);x=n.cx});
+  const shift=row.reduce((s,n)=>s+(n.tgt-n.cx),0)/row.length;row.forEach(n=>{n.cx+=shift});
+  row.forEach((n,i)=>{n.y=base-(i%nb)*BAND});
+  lvMid[l]=base-(nb-1)*BAND/2+NH/2;
+  base-=ROWH+(nb-1)*BAND});
+ const xs=ORDER.map(id=>N[id].cx),ys=ORDER.map(id=>N[id].y);
+ MINX=Math.min(...xs)-NW/2-40;MAXX=Math.max(...xs)+NW/2+40;MINY=Math.min(...ys)-40;MAXY=NH+40;
+ // draw
+ let h='';
+ usedLv.forEach(l=>{const y=lvMid[l];h+=`<line x1="${MINX-2000}" x2="${MAXX+2000}" y1="${y}" y2="${y}" stroke="#ffffff" stroke-opacity=".045" stroke-dasharray="2 8"/>`});
+ ORDER.forEach(id=>{const n=N[id];n.req.forEach(p=>{h+=`<path class="edge" data-a="${p}" data-b="${id}" stroke="${LC[N[p].lane]}" d="${edgePath(N[p],n)}"/>`})});
+ h+='<g id="ovg"></g>';
+ ORDER.forEach(id=>{const n=N[id],c=LC[n.lane],P=n.prov&&PROV[n.prov],L=wrap(n.title,n.ov.length?18:20),ty=L.length>1?20:27,ct=P&&costOf(n);
+  h+=`<g class="node${P?' addon':''}" tabindex="0" role="button" aria-label="${esc(n.title)}${P?`, ${esc(P.name)}, ${esc(ct[0])}`:''}" data-id="${id}" transform="translate(${n.cx-NW/2},${n.y})">
 <rect class="ring" x="-4" y="-4" width="${NW+8}" height="${NH+8}" rx="13"/>
-<rect class="box" width="${NW}" height="${NH}" rx="10" stroke="${c}"/>
-<rect x="0" y="0" width="6" height="${NH}" rx="3" fill="${c}"/>
+<rect class="box" width="${NW}" height="${NH}" rx="10" stroke="${c}"${P?' stroke-dasharray="7 4"':''}/>
+<rect x="0" y="0" width="6" height="${NH}" rx="3" fill="${P?P.color:c}"/>
 ${L.map((l,i)=>`<text class="t" x="14" y="${ty+i*16}">${esc(l)}</text>`).join('')}
-<text class="lv" x="14" y="${NH-8}">${esc(laneName(n.lane))}</text>
+<text class="lv" x="14" y="${NH-8}">${P?`${esc(P.short)} · <tspan class="c-${ct[1]}">${esc(ct[0])}</tspan>`:esc(laneName(n.lane))}</text>
+${n.ov.length?`<g class="ovb"><title>Overlaps with ${n.ov.length} other course${n.ov.length>1?'s':''}</title><circle cx="${NW-13}" cy="13" r="9"/><path d="M${NW-18} 10.5h9l-2.5-2.5M${NW-8} 15.5h-9l2.5 2.5"/></g>`:''}
 <g class="tick" data-tick="${id}"><circle cx="${NW-14}" cy="${NH-15}" r="9"/><path d="M${NW-18.5} ${NH-15}l3 3.2 5.5-6.4"/></g>
 <rect class="mbar" x="6" y="${NH-3}" width="0" height="3" data-m="${id}"/>
 <path class="lock" d="M${NW-19} ${NH-16}h10v8h-10zM${NW-17} ${NH-16}v-3a3 3 0 0 1 6 0v3"/>
 </g>`});
-world.innerHTML=h;
-const nodeEl={};world.querySelectorAll('.node').forEach(g=>nodeEl[g.dataset.id]=g);
-const edges=[...world.querySelectorAll('.edge')];
+ world.innerHTML=h;
+ nodeEl={};world.querySelectorAll('.node').forEach(g=>nodeEl[g.dataset.id]=g);
+ edges=[...world.querySelectorAll('.edge')];ovG=document.getElementById('ovg');
+ lvEl.innerHTML=usedLv.map((l,i)=>`<div class="lvl"><b>Level ${i+1}</b><span>${esc(eraName(l))}</span></div>`).join('');
+ lvDivs=[...lvEl.children]};
+build();
 
 // overlays
-const lvEl=document.getElementById('levels');
-lvEl.innerHTML=usedLv.map((l,i)=>`<div class="lvl"><b>Level ${i+1}</b><span>${esc(ERAS[l])}</span></div>`).join('');
-const lvDivs=[...lvEl.children];
-document.getElementById('subjects').innerHTML=LANES.map(([k,name,c])=>`<span><span class="dot" style="background:${c};margin-right:6px"></span>${esc(name)}</span>`).join('');
+const keyLanes=()=>{document.getElementById('subjects').innerHTML=LANES.filter(([k])=>ORDER.some(id=>N[id].lane===k)).map(([k,name,c])=>`<span><span class="dot" style="background:${c};margin-right:6px"></span>${esc(name)}</span>`).join('')};keyLanes();
 const key=document.getElementById('key');if(innerWidth>700)key.open=false;
 
 // state: a course counts as complete only if its prerequisites are complete too
 const done=new Set();
 const ready=n=>n.req.every(p=>done.has(p));
 const status=id=>done.has(id)?'learned':ready(N[id])?'avail':'locked';
-const restore=list=>{const want=new Set(list);usedLv.forEach(l=>ORDER.filter(id=>N[id].lv===l).forEach(id=>{if(want.has(id)&&ready(N[id]))done.add(id)}))};
+// ticks on courses in a switched-off layer are kept, so they come back when the layer does
+const restore=list=>{const want=new Set(list),on=new Set(ORDER);list.forEach(id=>{if(N[id]&&!on.has(id))done.add(id)});usedLv.forEach(l=>ORDER.filter(id=>N[id].lv===l).forEach(id=>{if(want.has(id)&&ready(N[id]))done.add(id)}))};
 try{restore(JSON.parse(localStorage.getItem('kaTechTree.learned')||'[]'))}catch(e){}
 const hd=window.claude?.hot?.data;if(hd&&Array.isArray(hd.learned)){done.clear();restore(hd.learned)}
 window.claude?.hot?.snapshot?.(()=>({learned:[...done]}));
@@ -218,7 +254,7 @@ const save=()=>{try{localStorage.setItem('kaTechTree.learned',JSON.stringify([..
 const paint=()=>{ORDER.forEach(id=>{const g=nodeEl[id];g.classList.remove('learned','avail','locked');g.classList.add(status(id))});
  edges.forEach(e=>e.classList.toggle('done',done.has(e.dataset.a)&&done.has(e.dataset.b)));
  if(SK)world.querySelectorAll('.mbar').forEach(r=>{const p=pct(skillsOf(N[r.dataset.m]));r.setAttribute('width',p?((NW-12)*p/100).toFixed(1):0)});
- document.getElementById('prog').textContent=`${done.size} / ${ORDER.length} complete`};
+ document.getElementById('prog').textContent=`${ORDER.filter(i=>done.has(i)).length} / ${ORDER.length} complete`};
 const toastEl=document.getElementById('toast');let tt=0;
 const toast=(msg,warn)=>{toastEl.textContent=msg;toastEl.classList.toggle('warn',!!warn);toastEl.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toastEl.hidden=true,3800)};
 const names=ids=>ids.length<=3?ids.map(i=>N[i].title).join(', '):ids.slice(0,3).map(i=>N[i].title).join(', ')+` and ${ids.length-3} more`;
@@ -237,7 +273,7 @@ const toggle=id=>{const n=N[id];
 const stage=document.getElementById('stage');
 let k=.85,tx=0,ty=0;
 const apply=()=>{world.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`);
- usedLv.forEach((l,i)=>{lvDivs[i].style.top=(ty+(-i*ROWH+NH/2)*k)+'px'})};
+ usedLv.forEach((l,i)=>{lvDivs[i].style.top=(ty+lvMid[l]*k)+'px'})};
 const clampK=v=>Math.min(2.2,Math.max(.12,v));
 const zoomAt=(mx,my,nk)=>{nk=clampK(nk);tx=mx-(mx-tx)*nk/k;ty=my-(my-ty)*nk/k;k=nk;apply()};
 let anim=0;
@@ -250,24 +286,29 @@ const centerOn=id=>{const n=N[id],W=stage.clientWidth,H=stage.clientHeight,pw=W>
 
 // highlight
 let selected=null,hovered=null;
-const focus=id=>{ORDER.forEach(i=>nodeEl[i].classList.remove('anc','desc','me'));edges.forEach(e=>e.classList.remove('anc','desc'));
+const focus=id=>{ORDER.forEach(i=>nodeEl[i].classList.remove('anc','desc','me','ovl'));edges.forEach(e=>e.classList.remove('anc','desc'));ovG.innerHTML='';
  if(!id){svg.classList.remove('focus');return}
+ // dashed amber links to courses that cover much the same material
+ const n=N[id];n.ov.forEach(o=>{nodeEl[o].classList.add('ovl');const m=N[o];ovG.insertAdjacentHTML('beforeend',`<line class="ovline" x1="${n.cx}" y1="${n.y+NH/2}" x2="${m.cx}" y2="${m.y+NH/2}"/>`)});
  svg.classList.add('focus');const A=anc(id),Dd=desc(id);
  A.forEach(i=>nodeEl[i].classList.add('anc'));Dd.forEach(i=>nodeEl[i].classList.add('desc'));nodeEl[id].classList.add('me');
  edges.forEach(e=>{const a=e.dataset.a,b=e.dataset.b;if(A.has(a)&&(A.has(b)||b===id))e.classList.add('anc');else if((Dd.has(a)||a===id)&&Dd.has(b))e.classList.add('desc')})};
 
 // panel
 const panel=document.getElementById('panel');
-const chip=(id,cls)=>`<button class="chip ${done.has(id)?'ok':cls}" data-go="${id}">${done.has(id)?'✓ ':''}${esc(N[id].title)}</button>`;
-const showPanel=id=>{const openU=[...panel.querySelectorAll('details.unit[open] .uh span')].map(x=>x.textContent),sc=panel.scrollTop;const n=N[id],st=status(id),A=anc(id),miss=n.req.filter(p=>!done.has(p));
+const chip=(id,cls)=>{const P=N[id].prov&&PROV[N[id].prov];return `<button class="chip ${done.has(id)?'ok':cls}" data-go="${id}">${done.has(id)?'✓ ':''}${esc(N[id].title)}<small>${P?esc(P.short):'Khan'}</small></button>`};
+const showPanel=id=>{const openU=[...panel.querySelectorAll('details.unit[open] .uh span')].map(x=>x.textContent),sc=panel.scrollTop;const n=N[id],st=status(id),A=anc(id),miss=n.req.filter(p=>!done.has(p)),P=n.prov&&PROV[n.prov],ct=P&&costOf(n);
  panel.innerHTML=`<button class="close" data-close aria-label="Close">✕</button>
-<div class="meta"><span class="dot" style="background:${LC[n.lane]}"></span>${esc(laneName(n.lane))} · Level ${rowOf[n.lv]+1} (${esc(ERAS[n.lv])})</div>
+${P?`<div class="meta"><span class="dot" style="background:${P.color}"></span><b style="color:var(--ink)">${esc(P.name)}</b>${n.by?` · ${esc(n.by)}`:''}</div>`:''}
+<div class="meta"><span class="dot" style="background:${LC[n.lane]}"></span>${esc(laneName(n.lane))} · Level ${rowOf[n.lv]+1} (${esc(eraName(n.lv))})</div>
 <h2>${esc(n.title)}</h2>
 <div class="meta"><span class="status" style="color:${st==='learned'?'var(--ok)':st==='avail'?'var(--cyan)':'var(--mut)'}">${st==='learned'?'Complete':st==='avail'?'Ready to start':'Locked'}</span>${A.size?`<span>${A.size} course${A.size>1?'s':''} in its full prerequisite chain</span>`:'<span>The starting point</span>'}</div>
-<div class="acts"><a class="btn go" href="${n.url}" target="_blank" rel="noopener">Open on Khan Academy ↗</a><button class="btn learn ${done.has(id)?'on':''}" data-learn="${id}" ${st==='locked'?'disabled':''}>${done.has(id)?'✓ Complete':'Mark complete'}</button></div>
+${P?`<div class="cost c-${ct[1]}"><b>${esc(ct[0])}</b> ${esc(ct[2])}</div>`:''}
+<div class="acts"><a class="btn go" href="${n.url}" target="_blank" rel="noopener">Open on ${P?esc(P.name):'Khan Academy'} ↗</a><button class="btn learn ${done.has(id)?'on':''}" data-learn="${id}" ${st==='locked'?'disabled':''}>${done.has(id)?'✓ Complete':'Mark complete'}</button></div>
 ${st==='locked'?`<div class="need">Unlocks after you complete ${miss.length} more prerequisite${miss.length>1?'s':''}.</div>`:''}
 ${n.req.length?`<h3>Requires (${n.req.length-miss.length} of ${n.req.length} complete)</h3><div class="chips">${n.req.map(p=>chip(p,'gold')).join('')}</div>`:''}
 ${n.kids.length?`<h3>Unlocks</h3><div class="chips">${n.kids.map(c=>chip(c,'cy')).join('')}</div>`:''}
+${n.ov.length?`<h3>Overlaps with</h3><div class="need" style="margin:0 0 6px">These cover much of the same material, so you may only need one of them.</div><div class="chips">${n.ov.map(o=>chip(o,'ov')).join('')}</div>`:''}
 ${skillsHtml(n)}
 ${n.also.length?`<h3>Other versions of this course</h3><div class="links">${n.also.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}</div>`:''}`;
  panel.hidden=false;panel.querySelectorAll('details.unit').forEach(d=>{if(openU.includes(d.querySelector('.uh span').textContent))d.open=true});panel.scrollTop=sc};
@@ -325,11 +366,29 @@ rb.onclick=()=>{if(rb.dataset.arm){done.clear();save();paint();if(selected)showP
 const q=document.getElementById('q');
 const runSearch=()=>{const s=q.value.trim().toLowerCase();ORDER.forEach(id=>nodeEl[id].classList.remove('hit'));
  if(!s){svg.classList.remove('searching');return[]}
- const hits=ORDER.filter(id=>{const n=N[id];return n.title.toLowerCase().includes(s)||n.also.some(a=>a[0].toLowerCase().includes(s))||laneName(n.lane).toLowerCase().includes(s)});
+ const hits=ORDER.filter(id=>{const n=N[id];return n.title.toLowerCase().includes(s)||n.also.some(a=>a[0].toLowerCase().includes(s))||laneName(n.lane).toLowerCase().includes(s)||(n.prov&&(PROV[n.prov].name+' '+n.by).toLowerCase().includes(s))});
  svg.classList.add('searching');hits.forEach(id=>nodeEl[id].classList.add('hit'));return hits};
 q.addEventListener('input',runSearch);
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=runSearch();if(r[0])select(r[0],true)}if(e.key==='Escape'){q.value='';runSearch()}});
 new ResizeObserver(apply).observe(stage);
+
+// add-on layers: switch providers on and off, then rebuild the tree
+const amodal=document.getElementById('amodal'),alist=document.getElementById('alist');
+const addonLabel=()=>{const n=Object.values(PROV).filter(p=>provOn(p.k)).length;document.getElementById('addons').textContent=`Add-ons · ${n}/${Object.keys(PROV).length}`};
+const COSTNOTE={ocw:'Everything free (open course materials, no certificate)',edx:'Free to audit; certificates cost extra',fl:'Mix of free, free-with-limits and paid',cc:'Mix of free courses and Plus/Pro-only courses and paths'};
+const listAddons=()=>{alist.innerHTML=Object.values(PROV).map(p=>`<label class="prov"><input type="checkbox" data-prov="${p.k}" ${provOn(p.k)?'checked':''}><span class="sw" style="background:${p.color}"></span><span><b>${esc(p.name)}</b><small>${p.ids.length} courses · ${esc(COSTNOTE[p.k]||'')}</small></span></label>`).join('')};
+const rebuild=()=>{const keep=selected;hovered=null;build();
+ // drop ticks whose prerequisites changed (lowest level first, so knock-ons are caught)
+ usedLv.forEach(l=>ORDER.filter(id=>N[id].lv===l).forEach(id=>{if(done.has(id)&&!ready(N[id]))done.delete(id)}));
+ save();keyLanes();addonLabel();paint();apply();runSearch();
+ if(keep&&N[keep]&&ORDER.includes(keep))select(keep,false);else select(null)};
+document.getElementById('addons').onclick=()=>{listAddons();amodal.hidden=false};
+document.getElementById('aclose').onclick=()=>amodal.hidden=true;
+amodal.addEventListener('pointerdown',e=>e.stopPropagation());
+amodal.addEventListener('click',e=>{if(e.target===amodal)amodal.hidden=true});
+alist.addEventListener('change',e=>{const k=e.target.dataset.prov;if(!k)return;addOn[k]=e.target.checked;try{localStorage.setItem('kaTechTree.addons',JSON.stringify(addOn))}catch(_){}rebuild();
+ toast(`${PROV[k].name} ${e.target.checked?`added: ${PROV[k].ids.length} courses`:'hidden'}`)});
+addonLabel();
 
 // sync from Khan (extension)
 const modal=document.getElementById('modal'),mres=document.getElementById('mres'),sstat=document.getElementById('sstat');
