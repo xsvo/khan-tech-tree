@@ -27,6 +27,7 @@ FEATURES
 • Skill view: every course lists its units and exercises with your level for each one, linking straight to the practice.
 • Optional: tick a course complete automatically once every skill in it is Proficient or better.
 • Quick practice links: on Khan Academy's end-of-practice summary, skills that are not yet Mastered become clickable.
+• Smoother practice: Khan Academy's "Not quite yet" and "Way to go" popups become a short banner at the top that fades away by itself, so you never have to close them (can be turned off).
 • Add-on courses: when Khan Academy runs out, keep climbing with about 300 courses from MIT OpenCourseWare, edX, FutureLearn and Codecademy. Most are free, but not all: each one is clearly labelled Free, Free to audit, Free with limits, or Paid (with the price), and courses that overlap are marked. Each provider can be switched off.
 • Backup and restore your progress to a file.
 

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Free Learning Tech Tree",
   "short_name": "Tech Tree",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Khan Academy, MIT OCW, edX and more as a game-style tech tree that unlocks as you learn, synced with your Khan progress.",
   "minimum_chrome_version": "116",
   "homepage_url": "https://github.com/xsvo/khan-tech-tree",
@@ -51,7 +51,8 @@
         "https://www.khanacademy.org/*"
       ],
       "js": [
-        "overlay.js"
+        "overlay.js",
+        "feedback.js"
       ],
       "run_at": "document_idle",
       "all_frames": false

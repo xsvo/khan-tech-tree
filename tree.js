@@ -449,9 +449,10 @@ document.getElementById('mclose').onclick=()=>modal.hidden=true;
 modal.addEventListener('pointerdown',e=>e.stopPropagation());
 modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
 if(hasExt){
- chrome.storage.local.get(['levels','updated','full','signedOut','settings'],st=>{applyRemote(st.levels,true);showStatus(st);document.getElementById('autorefresh').checked=!!(st.settings&&st.settings.autoRefresh===true)});
+ chrome.storage.local.get(['levels','updated','full','signedOut','settings'],st=>{applyRemote(st.levels,true);showStatus(st);document.getElementById('autorefresh').checked=!!(st.settings&&st.settings.autoRefresh===true);document.getElementById('quietfb').checked=!(st.settings&&st.settings.quietFeedback===false)});
  chrome.storage.onChanged.addListener((ch,area)=>{if(area!=='local')return;chrome.storage.local.get(['levels','updated','full','signedOut'],st=>{if(ch.levels)applyRemote(st.levels);showStatus(st)})});
  document.getElementById('refreshall').onclick=()=>{chrome.runtime.sendMessage({type:'fullRefresh'});mres.textContent='Started. It runs in a minimised window; you can keep using the tree.'};
+ document.getElementById('quietfb').onchange=e=>chrome.storage.local.get('settings',st=>chrome.storage.local.set({settings:Object.assign({},st.settings,{quietFeedback:e.target.checked})}));
  document.getElementById('autorefresh').onchange=e=>chrome.storage.local.get('settings',st=>chrome.storage.local.set({settings:Object.assign({},st.settings,{autoRefresh:e.target.checked})}));
  document.getElementById('diag').onclick=()=>chrome.storage.local.get(['diag','updated','levels'],async st=>{const t=JSON.stringify({v:chrome.runtime.getManifest().version,updated:st.updated,count:Object.keys(st.levels||{}).length,diag:st.diag}).slice(0,60000);try{await navigator.clipboard.writeText(t);mres.textContent='Diagnostics copied. Paste them to Claude.'}catch(e){mres.textContent='Could not copy.'}});
 }else{showStatus();document.getElementById('refreshall').disabled=true}
