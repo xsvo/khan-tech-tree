@@ -5,6 +5,9 @@ An alternative front end to Khan Academy: every course laid out as a video-game 
 ## Quick practice links
 On Khan Academy's end-of-practice, quiz and test summary, every skill in **Skill level changes** that isn't Mastered yet becomes clickable and opens that skill's practice. Ctrl/Cmd-click opens it in a new tab.
 
+## Fading answer banners
+On Khan Academy exercises, the "Not quite yet... / Show a step" and "Way to go!" popups that appear after Check no longer need closing. Their text shows as a banner at the top of the screen that ignores the mouse and fades out after about two seconds, and focus stays on the answer box (wrong) or the Next question button (right), so you can keep going with Enter. Hints stay available from Khan's Hints button. Turn it off in the tree's Sync panel.
+
 ## Install
 1. Download or clone this repo.
 2. Open `chrome://extensions` and turn on Developer mode.
